@@ -1,103 +1,151 @@
 # 90-Day Productivity Dashboard
 
-A full-screen, local-first Python desktop dashboard for Kali Linux using PyQt6 and SQLite.
+## Project introduction
 
-## Included
-- Futuristic black / emerald / cyan interface
-- 90-day date-based challenge beginning **14 October 2026**
-- Day 1 is 14 Oct 2026; Day 90 is 11 Jan 2027 (inclusive)
-- Daily checklist: GATE CSE, AI & programming, Fitness & health, Sleep, Distraction control
-- 90-minute focus timer and 15-minute break timer
-- Seven-day stats: focused time, completed sessions, habits completed, active days
-- 90-day consistency heatmap
-- Daily reflection notes
-- Persistent local SQLite storage
+A local desktop dashboard for following a fixed 90-day personal routine. It combines a daily checklist, focus and break timers, weekly summaries, a consistency heatmap, and short reflection notes. The interface is built with PyQt6; daily records are stored in a local SQLite database.
 
-## Requirements
-- Kali Linux
+## What it does
+
+The dashboard tracks five daily checklist areas (GATE CSE, AI and programming, fitness and health, sleep, and distraction control), runs 90-minute focus or 15-minute break sessions, and summarizes recorded activity. Its challenge dates are currently 14 October 2026 through 11 January 2027, inclusive.
+
+## Why it was developed
+
+The project provides one place to make daily study and wellbeing habits visible during a 90-day challenge, without requiring an online account or a separate tracking service.
+
+## Objectives
+
+- Make a daily routine and its completion easy to review.
+- Keep focus timing, habit checks, notes, and summaries together.
+- Keep the data on the user's own device.
+
+## Key features
+
+- Full-screen PyQt6 interface with a dark, high-contrast theme.
+- Five daily checklist items and automatic local saving.
+- Focus and break timers, with pause/resume, reset, and mode switching.
+- Seven-day totals for focus time, completed focus sessions, habits, and active days.
+- A 90-day consistency heatmap and daily reflection notes.
+- Keyboard controls: `Esc` toggles full-screen mode; `Space` pauses or resumes the timer.
+
+## How it works
+
+`app.py` creates the Qt window and uses a Qt timer to update the countdown. A small `Store` class creates and reads a SQLite `daily` table for checklist state, focus totals, and notes. Data is written under the user's home directory; no network service or account is used.
+
+## Real-world applications
+
+Use it as a personal visual aid for a time-boxed study plan, a daily habit checklist, or a short focus-and-break routine. It is not a shared planner, clinical tool, or substitute for a calendar or backup system.
+
+## Who can use it
+
+Anyone with a Linux desktop, Python 3, and PyQt6 can run it. The README's packaged-system instructions target Kali Linux; other distributions may need their own Qt package names.
+
+## Technology stack
+
 - Python 3
-- PyQt6
+- PyQt6 for the desktop interface and timer events
+- Python's `sqlite3` module for local persistence
 
-## Install on Kali Linux
+## System requirements
 
-Recommended setup using your existing shared virtual environment at `/home/test/venv`:
+- Linux with a graphical desktop session.
+- Python 3 and a working Qt/PyQt6 installation.
+- Writable space in `~/.local/share/90day-productivity-dashboard/` for the database.
 
-```bash
-sudo apt update
-sudo apt install -y python3-venv
-mkdir -p ~/Applications
-cd ~/Applications/90day-productivity-dashboard
-/home/test/venv/bin/python -m pip install PyQt6
-/home/test/venv/bin/python app.py
-```
+## Installation
 
-If `/home/test/venv` does not exist yet, create it once and then install PyQt6:
-
-```bash
-python3 -m venv /home/test/venv
-/home/test/venv/bin/python -m pip install --upgrade pip
-/home/test/venv/bin/python -m pip install PyQt6
-```
-
-Alternative: install Kali's packaged PyQt6 and use the system Python:
-
-```bash
-sudo apt install -y python3-pyqt6
-/usr/bin/python3 ~/Applications/90day-productivity-dashboard/app.py
-```
-
-## Install to `~/Applications` from the ZIP
-
-Extract the ZIP, then move the project folder:
+### Install from Git
 
 ```bash
 mkdir -p ~/Applications
-unzip 90day-productivity-dashboard.zip
-mv 90day-productivity-dashboard ~/Applications/
+git clone https://github.com/thewisex/90day-productivity-dashboard.git \
+  ~/Applications/90day-productivity-dashboard
 cd ~/Applications/90day-productivity-dashboard
-python3 app.py
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install PyQt6
 ```
 
-If you extracted the ZIP into a directory that already contains a folder with that name, move the extracted folder rather than overwriting existing work.
+If your Python installation does not allow package installation into a virtual environment, use the distribution's supported PyQt6 package instead (on Kali, `sudo apt install python3-pyqt6`) and run with the matching system Python.
 
-## Optional desktop launcher
-
-After placing the project in `~/Applications/90day-productivity-dashboard`, run:
+### Run the application
 
 ```bash
-mkdir -p ~/.local/share/applications
-cat > ~/.local/share/applications/90day-productivity-dashboard.desktop <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=90-Day Productivity Dashboard
-Comment=Full-screen 90-day self-improvement dashboard
-Exec=/usr/bin/python3 /home/test/Applications/90day-productivity-dashboard/app.py
-Path=/home/test/Applications/90day-productivity-dashboard
-Terminal=false
-Categories=Utility;Office;
-EOF
-chmod +x ~/.local/share/applications/90day-productivity-dashboard.desktop
+.venv/bin/python app.py
 ```
 
-If your home directory is not `/home/test`, replace `/home/test` in `Exec` and `Path` with your actual home path. The app is configured for manual launch and does not add itself to startup.
+`run.sh` is also provided. It prefers `/home/test/venv/bin/python` when that exact path exists, otherwise it uses `/usr/bin/python3`; it does not automatically select the `.venv` shown above.
 
-## Controls
-- `Esc`: toggle full-screen / windowed mode
-- `Space`: pause or resume the timer
-- Start focus / Start break: start timer
-- Reset: reset current timer
-- Switch mode: switch between focus and break
+## Getting started
 
-## Data and privacy
-Data is stored only on your device at:
+Launch `app.py`, review the challenge day shown at the top, then use the checklist and timer. The first launch creates the application data directory and SQLite database if needed.
+
+## Step-by-step usage
+
+1. Start the dashboard using the command above.
+2. Select each checklist item as it is completed; the state is saved locally.
+3. Choose **Start focus** to begin the 90-minute focus timer.
+4. Press `Space` or the timer button to pause or resume. Use **Reset** to restart the current timer, or **Switch mode** to move between focus and break.
+5. Let a focus timer finish to record the completed session and its focus time. Resetting or switching away before it finishes does not count it as a completed focus session.
+6. Use the daily note field for a brief reflection. Notes save automatically.
+7. Review the weekly metrics and heatmap to see the recorded days and habits.
+8. Press `Esc` to switch between full-screen and windowed display.
+
+## Practical examples
+
+- Start a focus timer for a planned study block, then switch to the break timer when it completes.
+- Mark the relevant checklist items at the end of the day and add one sentence about what helped or hindered focus.
+- Review the seven-day totals at the end of a week; the dashboard reports recorded activity and does not infer or evaluate performance.
+
+## Project structure
+
+```text
+90day-productivity-dashboard/
+├── app.py       # PyQt6 interface, timer logic, and SQLite store
+├── run.sh       # Convenience launcher with fixed interpreter fallbacks
+└── README.md
+```
+
+## Configuration
+
+There is no settings screen or separate configuration file. The challenge start date, checklist labels, and focus/break durations are defined in `app.py`; changing them requires editing the source. User records are stored at:
 
 ```text
 ~/.local/share/90day-productivity-dashboard/dashboard.sqlite3
 ```
 
-The app does not require an account or network connection. To back up your data, close the app and copy that SQLite file somewhere safe.
+To back up records, close the application and copy that database file. Do not copy it while the app is writing to it.
 
-## Notes
-- Checklist and reflection notes save automatically.
-- Completed focus time is saved when a full focus session finishes. Resetting or switching away before the timer ends does not count that session as completed.
-- The date-based challenge uses the system's local date. If you launch it before 14 October 2026, it shows how many days remain; after the 90-day period, it shows challenge complete.
+## Troubleshooting
+
+- **`ModuleNotFoundError: PyQt6`:** Install PyQt6 into the same Python environment used to launch the app.
+- **The window does not open:** Run it from a graphical desktop session and check the terminal output for Qt/display errors.
+- **The launcher uses the wrong Python:** Invoke `.venv/bin/python app.py` directly, or update `run.sh` for your environment.
+- **The database cannot be created or updated:** Check that your user can write to `~/.local/share/90day-productivity-dashboard/`.
+
+## Security considerations
+
+The app has no login or network component. Checklist state and reflection notes are stored locally in SQLite without application-level encryption. Anyone with access to the operating-system account or database file may be able to read them; avoid entering sensitive personal information and protect the file with normal account and backup permissions.
+
+## Current limitations
+
+- The challenge dates, checklist, and timer durations are fixed in the source.
+- Records are local to one device; there is no synchronization or multi-user mode.
+- A focus session is counted as completed only when its timer reaches the end.
+- The launcher contains a machine-specific `/home/test/venv` preference.
+
+## Future roadmap
+
+No roadmap or additional features are currently specified. Use the repository's issue tracker to propose changes; suggestions are not commitments.
+
+## Contributing
+
+Bug reports and focused pull requests are welcome. Include the Linux distribution, Python/PyQt6 versions, reproduction steps, and relevant error output. Do not attach your personal SQLite database or reflection notes.
+
+## License
+
+No `LICENSE` file is present in this repository. All rights remain with the applicable copyright holder; obtain permission before redistributing or adapting the code.
+
+## Author and maintainer
+
+Maintainer: [thewisex](https://github.com/thewisex). The repository history records changes.
